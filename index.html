@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicStream - Lecteur Deezer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <h1>MusicStream</h1>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="Rechercher des chansons, artistes ou albums...">
+                <button id="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="user-info">
+                <button id="theme-toggle" title="Changer de thème">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenu principal -->
+        <main>
+            <!-- Barre latérale -->
+            <aside class="sidebar">
+                <nav>
+                    <ul>
+                        <li class="active"><a href="#"><i class="fas fa-home"></i> Accueil</a></li>
+                        <li><a href="#" id="explore-link"><i class="fas fa-compass"></i> Explorer</a></li>
+                        <li><a href="#" id="playlists-link"><i class="fas fa-list"></i> Mes Playlists</a></li>
+                        <li><a href="#" id="favorites-link"><i class="fas fa-heart"></i> Favoris</a></li>
+                        <li><a href="#" id="trending-link"><i class="fas fa-chart-line"></i> Tendances</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="playlist-section">
+                    <h3><i class="fas fa-plus-circle"></i> Créer une playlist</h3>
+                    <div class="create-playlist">
+                        <input type="text" id="playlist-name" placeholder="Nom de la playlist">
+                        <button id="create-playlist-btn">Créer</button>
+                    </div>
+                    <div id="playlists-container">
+                        <!-- Les playlists seront ajoutées ici dynamiquement -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Contenu principal -->
+            <section class="content">
+                <!-- Bannière de bienvenue -->
+                <div class="welcome-banner">
+                    <div class="banner-content">
+                        <h2>Bienvenue sur MusicStream</h2>
+                        <p>Découvrez des millions de chansons avec l'API Deezer</p>
+                        <div class="search-suggestions">
+                            <span>Suggestions :</span>
+                            <button class="suggestion-btn" data-query="Daft Punk">Daft Punk</button>
+                            <button class="suggestion-btn" data-query="Stromae">Stromae</button>
+                            <button class="suggestion-btn" data-query="Indila">Indila</button>
+                            <button class="suggestion-btn" data-query="Angèle">Angèle</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Résultats de recherche -->
+                <div class="results-section">
+                    <h2 id="results-title">Musiques populaires</h2>
+                    <div class="filters">
+                        <button class="filter-btn active" data-filter="all">Tout</button>
+                        <button class="filter-btn" data-filter="track">Chansons</button>
+                        <button class="filter-btn" data-filter="artist">Artistes</button>
+                        <button class="filter-btn" data-filter="album">Albums</button>
+                    </div>
+                    
+                    <div class="results-container" id="results-container">
+                        <!-- Les résultats seront ajoutés ici dynamiquement -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lecteur audio -->
+            <div class="player">
+                <div class="player-info">
+                    <img id="current-track-img" src="https://e-cdns-images.dzcdn.net/images/cover/500x500-000000-80-0-0.jpg" alt="Album cover">
+                    <div class="track-details">
+                        <h3 id="current-track-title">Aucune musique sélectionnée</h3>
+                        <p id="current-track-artist">Sélectionnez une chanson pour commencer</p>
+                    </div>
+                    <button id="like-btn"><i class="far fa-heart"></i></button>
+                </div>
+                
+                <div class="player-controls">
+                    <button id="prev-btn"><i class="fas fa-step-backward"></i></button>
+                    <button id="play-btn"><i class="fas fa-play"></i></button>
+                    <button id="next-btn"><i class="fas fa-step-forward"></i></button>
+                    
+                    <div class="progress-container">
+                        <span id="current-time">0:00</span>
+                        <div class="progress-bar">
+                            <div class="progress" id="progress"></div>
+                        </div>
+                        <span id="duration">0:00</span>
+                    </div>
+                    
+                    <div class="volume-control">
+                        <i class="fas fa-volume-up"></i>
+                        <input type="range" id="volume-slider" min="0" max="100" value="50">
+                    </div>
+                </div>
+                
+                <div class="player-queue">
+                    <button id="queue-btn" title="File d'attente">
+                        <i class="fas fa-list-ol"></i>
+                        <span id="queue-count">0</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal pour la file d'attente -->
+    <div class="modal" id="queue-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>File d'attente</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <ul id="queue-list">
+                    <!-- Les éléments de la file d'attente seront ajoutés ici -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour les détails de l'album -->
+    <div class="modal" id="album-modal">
+        <div class="modal-content album-modal">
+            <div class="modal-header">
+                <h3 id="album-modal-title">Détails de l'album</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="album-modal-body">
+                <!-- Les détails de l'album seront ajoutés ici -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
